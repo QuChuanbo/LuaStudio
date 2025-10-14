@@ -1,0 +1,21 @@
+# 忽略所有名为 bin 的目录（包括根目录下的 bin/）
+bin/
+
+# 忽略所有扩展名为 .user 的文件
+*.user
+
+# 但取消忽略根目录下的 bin/ 文件夹
+!/bin/
+
+*.lib
+
+# 忽略所有的 .dll 文件
+*.dll
+*.dll.a
+# 取消忽略 libs/ 文件夹及其子文件夹中的所有 .dll 文件
+!/lua_adapter_lib/lua535/*.dll
+!/lua_adapter_lib/lua535/**/*.dll
+!/lua_adapter_lib/lua535/*.lib
+!/lua_adapter_lib/lua535/**/*.lib
+
+*.exe

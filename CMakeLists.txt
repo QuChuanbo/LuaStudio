@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.5)
 
 project(AtomStudio VERSION 0.1 LANGUAGES CXX)
 
+#set(TS_FILES AtomStudio_zh_CN.ts)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 set(CMAKE_AUTOUIC ON)
@@ -10,6 +11,23 @@ set(CMAKE_AUTORCC ON)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# MinGW/GCC 编译器
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    message(STATUS "Configuring for GNU/MinGW compiler")
+
+    # 设置源文件编码为UTF-8
+    add_compile_options(-finput-charset=UTF-8)
+
+    # 设置执行字符集为UTF-8
+    add_compile_options(-fexec-charset=UTF-8)
+
+    # 在Windows上启用控制台UTF-8输出
+    if(WIN32)
+        # 链接时添加 -municode 标志（如果需要）
+#         add_link_options(-municode)
+    endif()
+endif()
 
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets LinguistTools Network REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets LinguistTools Network REQUIRED)

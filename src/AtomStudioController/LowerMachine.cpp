@@ -291,8 +291,14 @@ void LowerMachine::handleDebugStartCommand(const QJsonObject &body,
         // 启动Lua脚本执行
         QString scriptPath = getScriptPath(scriptName);
         QFile file(scriptPath);
-        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QString luaCode = QTextStream(&file).readAll();
+        if (file.open(QIODevice::ReadOnly)) {
+            QTextStream in(&file);
+            #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                in.setEncoding(QStringConverter::Utf8);
+            #else
+                in.setCodec("UTF-8");
+            #endif
+            QString luaCode = in.readAll();
             file.close();
             
             LuaThread *thread = new LuaThread(luaCode, 0, debugPort, this);
@@ -344,8 +350,13 @@ void LowerMachine::handleScriptDownloadCommand(const QJsonObject &body,
     
     // 保存脚本
     QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    if (file.open(QIODevice::WriteOnly)) {
         QTextStream out(&file);
+        #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            out.setEncoding(QStringConverter::Utf8);
+        #else
+            out.setCodec("UTF-8");
+        #endif
         out << scriptContent;
         file.close();
         
@@ -384,8 +395,14 @@ void LowerMachine::handleScriptUploadCommand(const QJsonObject &body,
     QString filePath = getScriptPath(scriptName);
     QFile file(filePath);
     
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString content = QTextStream(&file).readAll();
+    if (file.open(QIODevice::ReadOnly)) {
+        QTextStream in(&file);
+        #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            in.setEncoding(QStringConverter::Utf8);
+        #else
+            in.setCodec("UTF-8");
+        #endif
+        QString content = in.readAll();
         file.close();
         
         QString md5 = ProtocolHelper::calculateMD5(content);

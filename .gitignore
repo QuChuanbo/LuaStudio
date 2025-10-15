@@ -6,7 +6,8 @@ bin/
 
 # 但取消忽略根目录下的 bin/ 文件夹
 !/bin/
-
+bin/server_lua/
+bin/client_lua/
 *.lib
 
 # 忽略所有的 .dll 文件

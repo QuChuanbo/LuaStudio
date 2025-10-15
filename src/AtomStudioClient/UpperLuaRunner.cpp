@@ -285,8 +285,13 @@ void UpperLuaRunner::saveCurrentScript()
     QString filePath = getScriptPath(scriptName);
 
     QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    if (file.open(QIODevice::WriteOnly)) {
         QTextStream out(&file);
+        #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+            out.setEncoding(QStringConverter::Utf8);
+        #else
+            out.setCodec("UTF-8");
+        #endif
         out << content;
         file.close();
 
@@ -306,9 +311,18 @@ void UpperLuaRunner::loadScriptFromFile(const QString &scriptName)
     QString filePath = getScriptPath(scriptName);
     QFile file(filePath);
 
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString content = QTextStream(&file).readAll();
+    if (file.open(QIODevice::ReadOnly)) {
+        QByteArray utf8Data = file.readAll();
         file.close();
+
+        // ⭐ 关键：从UTF-8字节转换为QString
+        QString content = QString::fromUtf8(utf8Data);
+
+        // 调试输出：检查QString是否正确
+        qDebug() << "Loading script:" << scriptName;
+        qDebug() << "File size:" << utf8Data.size() << "bytes";
+        qDebug() << "Content length:" << content.length() << "characters";
+        qDebug() << "First 100 chars:" << content.left(100);
 
         int tabIndex = getCurrentTabIndex();
         TabData *tabData = getTabData(tabIndex);
@@ -647,8 +661,13 @@ void UpperLuaRunner::onScriptUploadResponse(const QString &scriptName,
 
         // 保存新脚本
         QFile file(filePath);
-        if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        if (file.open(QIODevice::WriteOnly)) {
             QTextStream out(&file);
+            #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+                out.setEncoding(QStringConverter::Utf8);
+            #else
+                out.setCodec("UTF-8");
+            #endif
             out << content;
             file.close();
 
